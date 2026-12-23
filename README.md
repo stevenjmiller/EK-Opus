@@ -70,6 +70,8 @@ Edit the files in `src/`, not `electronics-kit.html`, which the build overwrites
 - Part models are simplified. They follow typical datasheet behaviour, not a particular manufacturer's part.
 - None of the projects has been built with physical parts. Check pin orders against the datasheets first, because real parts are less forgiving.
 
-## Credits
+## Licence
 
-3D drawing by [three.js](https://threejs.org) r180, included in `vendor/` under the [MIT licence](vendor/three-LICENSE.txt).
+[MIT](LICENSE), copyright 2026 Steve Miller.
+
+3D drawing is by [three.js](https://threejs.org) r180, included in `vendor/` under the [MIT licence](vendor/three-LICENSE.txt).

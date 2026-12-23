@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "A virtual electronics kit: a 3D breadboard with circuits simulated in real time, and sound you can hear.",
+  "license": "MIT",
+  "author": "Steve Miller",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
