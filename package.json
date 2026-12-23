@@ -1,0 +1,11 @@
+{
+  "name": "electronics-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A virtual electronics kit: a 3D breadboard with circuits simulated in real time, and sound you can hear.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "sh test/all.sh"
+  }
+}

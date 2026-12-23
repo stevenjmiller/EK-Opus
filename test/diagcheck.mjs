@@ -1,0 +1,5 @@
+// Every project's circuit diagram has a saved layout, shows every part, and has all of its wires routed
+import { LESSONS, buildLesson } from '../src/lessons.js'; import { extract } from '../src/board.js'; import { DIAGRAMS } from '../src/diagrams.js'; import { units, route, lessonDiagram } from '../src/schematic.js';
+let bad = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'ok  ' : 'FAIL'} ${n} ${d}`); if (!c) bad++; };
+let miss = [], fail = [], part = []; for (const L of LESSONS) { const ps = buildLesson(L), net = extract(ps), D = units(ps, net), pos = new Map((DIAGRAMS[L.id] || []).map(([k, ...v]) => [k, v])); if (D.U.some(u => !pos.has(u.key)) || pos.size !== D.U.length) { miss.push(L.id); continue; } const R = route(D, pos); if (R.fail) fail.push(L.id); const svg = lessonDiagram(L.id, ps, net); for (const p of ps) if (p.type !== 'wire' && !svg.includes(`data-id="${p.id}"`)) part.push(L.id + ' ' + p.id); }
+ok('every diagram has a layout for its current parts', !miss.length, miss.join()); ok('every diagram is fully routed', !fail.length, fail.join()); ok('every part is in its diagram', !part.length, part.join()); process.exit(bad ? 1 : 0);

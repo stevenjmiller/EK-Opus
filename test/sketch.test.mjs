@@ -1,0 +1,23 @@
+import { compileSketch, SketchVM } from '../src/sketch.js';
+let out = '', fail = 0; const pins = {}, ev = [];
+const io = { mode() {}, write(p, v) { ev.push([p, v]); }, read: () => 1, aread: () => 512, pwm() {}, tone(p, f) { ev.push(['t', f]); }, log: s => { out += s; } };
+const run = (src, t = 1) => { out = ''; ev.length = 0; const vm = new SketchVM(compileSketch(src), io); for (let x = 0; x < t; x += 1e-4) vm.run(x); return out; };
+const eq = (n, a, b) => { const ok = a === b; if (!ok) fail++; console.log(ok ? 'ok  ' : 'FAIL', n, ok ? '' : `got ${JSON.stringify(a)} want ${JSON.stringify(b)}`); };
+const once = b => `void setup(){ ${b} } void loop(){ delay(1000); }`;
+eq('int division and precedence', run(once('Serial.println(7/2 + 3*4 - 10%4);')), '13\n');
+eq('float maths', run(once('float x = 7/2.0; Serial.println(x*2.5);')), '8.75\n');
+eq('16-bit overflow like a real AVR', run(once('int a = 32767; a++; Serial.println(a);')), '-32768\n');
+eq('byte wrap', run(once('byte a = 250; a += 10; Serial.println(a);')), '4\n');
+eq('arrays and for', run('int n[] = {3,1,4,1,5}; void setup(){ int s=0; for(int i=0;i<5;i++) s += n[i]; n[2]=9; n[1]++; Serial.print(s); Serial.print(" "); Serial.println(n[2]+n[1]); } void loop(){delay(9999);}'), '14 11\n');
+eq('recursion', run('int f(int n){ if(n<2) return 1; return n*f(n-1);} ' + once('Serial.println(f(7));')), '5040\n');
+eq('while, break, continue', run(once('int i=0,s=0; while(true){ i++; if(i>10) break; if(i%2) continue; s+=i; } Serial.println(s);')), '30\n');
+eq('switch', run('void t(int k){ switch(k){ case 1: Serial.print("a"); break; case 2: Serial.print("b"); case 3: Serial.print("c"); break; default: Serial.print("d"); } } ' + once('t(1);t(2);t(3);t(7);')), 'abccd');
+eq('ternary and logic', run(once('int a=5; Serial.println(a>3 && a<9 ? 1 : 2); Serial.println(!a || a==4);')), '1\n0\n');
+eq('defines and map', run('#define N 200 // comment\n' + once('Serial.println(map(512,0,1023,0,N));')), '100\n');
+eq('do while, post-increment value', run(once('int i=0; do { Serial.print(i++); } while(i<4);')), '0123');
+run('void setup(){pinMode(1,OUTPUT);} void loop(){digitalWrite(1,HIGH);delay(100);digitalWrite(1,LOW);delay(100);}', 1.05); eq('blink timing', ev.length, 11);
+eq('static keeps its value between passes', run('void setup(){} void loop(){ static int n = 5; static byte seen[3] = {1, 2, 3}; if (n < 8) { Serial.print(n++); Serial.print(seen[1]++); } delay(5); }', .2), '526374');
+eq('two functions, two statics of the same name', run('int a(){ static int n; return ++n; } int b(){ static int n = 10; return ++n; } ' + once('a(); a(); b(); Serial.print(a()); Serial.print(b());')), '312');
+eq('globals and functions with floats', run('float k=0.5; float half(float v){return v*k;} ' + once('Serial.println(half(9));')), '4.50\n');
+for (const [src, want] of [['void setup(){ x = 3; } void loop(){}', 'Line 1: "x" has not been declared'], ['void setup(){\n int a = 3\n}\nvoid loop(){}', 'Line 3: expected ";" but found "}"'], ['void setup(){}', 'Line 1: the sketch needs a loop() function']]) { let m = ''; try { compileSketch(src); } catch (e) { m = e.message; } eq('error message', m, want); }
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,14 @@
+// Finds a good layout for every project's circuit diagram. Usage: node test/diagrams.mjs <seconds each> [ids...]
+import fs from 'node:fs'; import os from 'node:os'; import { LESSONS, buildLesson } from '../src/lessons.js'; import { extract } from '../src/board.js'; import { DIAGRAMS } from '../src/diagrams.js'; import { units, Placer, route, draw } from '../src/schematic.js';
+// Repeating groups look best in a regular grid, so those are set by hand and the search arranges the rest around them
+const row = (D, k, net) => { const u = D.U.find(v => v.key === k), p = u.o[0].pins.find(q => q[4] === net); return p; };
+const FIX = {
+  chaser: D => { const m = new Map([['U2', [0, 0, 0]]]); for (let k = 1; k <= 10; k++) { const u = D.U.find(v => v.key === 'D' + k), p = row(D, 'U2', u.pins[0][4]); m.set('D' + k, [p[0] + (k % 2 ? 4 : 12), p[1], 3]); } return m; },
+  sequencer: D => { const m = new Map([['U2', [0, 0, 0]]]), q = k => { const u = D.U.find(v => v.key === 'P' + k); return u.pins.findIndex(p => p[4] && row(D, 'U2', p[4])); }; const bot = Math.max(...[1, 2, 3, 4, 5, 6, 7, 8].map(k => row(D, 'U2', D.U.find(v => v.key === 'P' + k).pins[q(k)][4])[1])); for (let k = 1; k <= 8; k++) { const u = D.U.find(v => v.key === 'P' + k), i = q(k), p = row(D, 'U2', u.pins[i][4]); const o = u.o.findIndex(z => z.pins[i][1] === -2 && z.pins[2][0] === 2); const x = p[0] + 9 + (8 - k) * 9; m.set('P' + k, [x, bot + 5, o]); m.set('D' + k, [x + 3, bot + 10, 0]); } return m; },
+};
+const [secs = 1, ...ids] = process.argv.slice(2), out = {}, D0 = process.env.OUT || os.tmpdir(); let html = '';
+for (const L of LESSONS.filter(l => !ids.length || ids.includes(l.id))) {
+  const parts = buildLesson(L), D = units(parts, extract(parts)), end = performance.now() + secs * 1000; let best = null, n = 0; const old = DIAGRAMS[L.id] && new Map(DIAGRAMS[L.id].map(([k, ...p]) => [k, p])); if (old && !process.env.FRESH && D.U.every(u => old.has(u.key) && u.o[old.get(u.key)[2]])) best = { pos: old, R: route(D, old) }; for (let s = 1 + (+process.env.SEED || 0) * 1000; performance.now() < end || n < 1; s++, n++) { const fix = FIX[L.id]?.(D), P = new Placer(D, s, fix); if (fix) { P.lock = fix; P.T = P.T0 = 40; } const pos = P.run((6000 + D.U.length * 1500) * (+process.env.MUL || 1)), R = route(D, pos); if (!best || R.score < best.R.score) best = { pos, R }; }
+  out[L.id] = [best.R.score, [...best.pos].map(([k, v]) => [k, ...v])]; console.log(`${best.R.fail ? 'FAIL' : 'ok  '} ${L.id.padEnd(12)} parts ${D.U.length} runs ${n} score ${best.R.score.toFixed(0)} crossings ${best.R.cross} bends ${best.R.bends} symbols ${best.R.syms.length} unrouted ${best.R.fail}`); html += `<h3>${L.id}</h3>` + draw(D, best.pos, best.R);
+}
+fs.writeFileSync(`${D0}/dia-${ids[0] || 'all'}.json`, JSON.stringify(out)); fs.writeFileSync(`${D0}/dia-${ids[0] || 'all'}.html`, html);

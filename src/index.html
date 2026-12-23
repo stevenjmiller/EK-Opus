@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Electronics kit</title>
+<meta name="claude:search" content="A virtual electronics kit on a 3D breadboard. Plug in resistors, capacitors, transistors, chips, LEDs, speakers and a programmable chip, and the circuit runs in real time with real sound. It has 29 step-by-step projects, an oscilloscope, a spectrum view, automatic schematics and a code editor. Like a 200-in-1 electronics set or a circuit simulator you can hear. Cobalt bench mat, white panels.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&family=Spline+Sans+Mono:wght@400..600&display=swap">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header id="bar">
+  <h1>Electronics kit</h1>
+  <div class="grp">
+    <button id="power" class="pw" aria-pressed="true" title="Connect or disconnect the batteries (space)"><i></i><span>Power</span></button>
+    <label class="fld" title="Slow motion lets you watch fast signals. Sound is muted while it is on."><span>Speed</span><select id="speed"><option value="1">Real time</option><option value="0.1">10× slower</option><option value="0.01">100× slower</option><option value="0.001">1000× slower</option><option value="0">Paused</option></select></label>
+  </div>
+  <div class="grp wide">
+    <label class="fld rng" title="Room light. Light sensors react to it."><span>Room light</span><input type="range" id="room" min="0" max="1" step="0.01" value="0.65"></label>
+    <label class="fld rng" title="Sound volume"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"></label>
+  </div>
+  <div class="grp seg" role="group" aria-label="View"><button data-mode="normal" aria-pressed="true">Normal</button><button data-mode="volt" aria-pressed="false" title="Colour each strip by its voltage">Voltage</button><button data-mode="flow" aria-pressed="false" title="Show current moving through wires and parts">Current</button></div>
+  <div class="grp end"><button id="undo" class="ib" aria-label="Undo" title="Undo (Ctrl+Z)"></button><button id="redo" class="ib" aria-label="Redo" title="Redo (Ctrl+Y)"></button><button id="menu" class="ib" aria-label="Menu" aria-haspopup="true" aria-expanded="false"></button></div>
+  <div id="menupop" hidden></div>
+</header>
+<main id="main" data-tab="book">
+  <aside id="drawer" aria-label="Parts"><div class="find"><input id="find" type="search" placeholder="Find a part" aria-label="Find a part" autocomplete="off"></div><div id="plist"></div></aside>
+  <section id="stage" aria-label="Bench">
+    <canvas id="cv" tabindex="0" aria-label="Breadboard. Use the parts list to add parts, and the Part panel to edit them."></canvas>
+    <div id="labels" aria-hidden="true"></div><div id="hint" role="status"></div><div id="legend" hidden></div><div id="toasts" role="alert"></div><div id="tip" hidden></div>
+    <div id="cam"><button id="pan" aria-pressed="false" title="Drag to slide the view (P). Right-drag does the same at any time.">Pan</button><button data-cam="std" title="Fit everything (F)">Fit</button><button data-cam="top">Top</button><button data-cam="low">Low</button><button id="lab" aria-pressed="false" title="Name every part (L)">Names</button></div>
+    <div id="boot"><p>Setting up the bench…</p></div>
+  </section>
+  <section id="dock" aria-label="Instruments"><div id="grip" role="separator" aria-orientation="horizontal" aria-label="Resize instruments" tabindex="0"></div><div class="tabs" role="tablist" aria-label="Instruments"><button role="tab" data-dock="scope" aria-selected="true">Oscilloscope</button><button role="tab" data-dock="spec" aria-selected="false">Spectrum</button><button role="tab" data-dock="sch" aria-selected="false">Schematic</button><button role="tab" data-dock="code" aria-selected="false" hidden>Code</button><button id="fold" class="ib" aria-label="Fold instruments" aria-expanded="true"></button></div><div id="dockbody"></div></section>
+  <div id="side"><aside id="insp" aria-label="Selected part" hidden></aside>
+  <aside id="book" aria-label="Projects"></aside></div>
+  <nav id="tabs" aria-label="Panels"><button data-tab="book">Projects</button><button data-tab="drawer">Parts</button><button data-tab="insp">Part</button><button data-tab="dock">Instruments</button></nav>
+</main>
+<dialog id="dlg"></dialog>
+<script id="engine">/*ENGINE*/</script>
+<script>/*THREE*/
+/*APP*/</script>
+</body>
+</html>

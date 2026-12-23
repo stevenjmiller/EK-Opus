@@ -1,0 +1,4 @@
+import { rig } from './lib.mjs';
+const n = +process.argv[2] || 4, sec = +process.argv[3] || .5;
+const L = [['B', 'bat', 9, 'v', '0']]; for (let i = 0; i < n; i++) L.push([`Q${i}a`, 'bjt', '2N3904', '0', `b${i}`, `c${i}`], [`Q${i}b`, 'bjt', '2N3904', '0', `d${i}`, `e${i}`], [`r${i}1`, 'r', 1000, 'v', `c${i}`], [`r${i}2`, 'r', 1000, 'v', `e${i}`], [`r${i}3`, 'r', 47000 + 5000 * i, 'v', `b${i}`], [`r${i}4`, 'r', 47000, 'v', `d${i}`], [`c${i}1`, 'cap', 1e-8, `c${i}`, `d${i}`], [`c${i}2`, 'cap', 1e-8, `e${i}`, `b${i}`]);
+const r = rig(L, { ideal: false }); r.run(.1); const s = r.h.ck.stats, i0 = s.iters, s0 = s.steps, t0 = performance.now(); r.run(sec); const ms = performance.now() - t0; console.log(`${n} pairs: ${(ms / sec / 10).toFixed(0)}% of real time, ${((s.iters - i0) / (s.steps - s0)).toFixed(2)} it/step, ${(ms * 1000 / (s.iters - i0)).toFixed(2)} us/iteration, N ${r.h.ck.N} nLin ${r.h.ck.nLin} nnz ${r.h.ck.nnz} p2 ${r.h.ck.p2.length}`);

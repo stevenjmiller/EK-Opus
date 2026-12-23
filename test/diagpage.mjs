@@ -1,0 +1,3 @@
+// Writes test/tmp/d.html with every project's diagram, to look at. Usage: node test/diagpage.mjs [ids...]
+import fs from 'node:fs'; import { LESSONS, buildLesson } from '../src/lessons.js'; import { extract } from '../src/board.js'; import { lessonDiagram } from '../src/schematic.js';
+const ids = process.argv.slice(2); fs.mkdirSync('test/tmp', { recursive: true }); fs.writeFileSync('test/tmp/d.html', `<!DOCTYPE html><meta charset="utf-8"><style>${fs.readFileSync('src/style.css', 'utf8')}\nbody{display:block;overflow:auto;background:var(--scr);padding:20px}</style>` + LESSONS.filter(l => !ids.length || ids.includes(l.id)).map(L => { const p = buildLesson(L); return `<div><h3>${L.id}</h3>${lessonDiagram(L.id, p, extract(p))}</div>`; }).join(''));
